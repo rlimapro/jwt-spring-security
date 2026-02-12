@@ -10,5 +10,5 @@ spring:
     username: sa
     password:
 
-security.jwt.secret-key: 5e4af7bd6615dec5f52eaa6b655c0a151d05da7111a09e5d208e1439e8955b68
-security.jwt.expiration-time: 3600000
+secret-key: 5e4af7bd6615dec5f52eaa6b655c0a151d05da7111a09e5d208e1439e8955b68
+expiration-time: 3600000

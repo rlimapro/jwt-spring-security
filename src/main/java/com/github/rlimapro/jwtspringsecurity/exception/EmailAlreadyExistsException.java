@@ -14,7 +14,7 @@ public class EmailAlreadyExistsException extends RuntimeException implements Err
 
     @Override
     public HttpStatusCode getStatusCode() {
-        return HttpStatus.BAD_REQUEST;
+        return HttpStatus.CONFLICT;
     }
 
     @Override

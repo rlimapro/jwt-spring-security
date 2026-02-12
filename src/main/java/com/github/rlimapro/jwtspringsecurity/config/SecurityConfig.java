@@ -33,6 +33,7 @@ public class SecurityConfig {
             .headers(headers -> headers.frameOptions(HeadersConfigurer.FrameOptionsConfig::sameOrigin))
             .authorizeHttpRequests(authorize -> {
                 authorize.requestMatchers(PUBLIC_ENDPOINTS).permitAll();
+                authorize.requestMatchers("/api/v1/admin/**").hasRole("ADMIN");
                 authorize.anyRequest().authenticated();
             })
             .sessionManagement(session -> {

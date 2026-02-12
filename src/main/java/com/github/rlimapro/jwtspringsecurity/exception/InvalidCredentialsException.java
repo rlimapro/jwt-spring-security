@@ -14,7 +14,7 @@ public class InvalidCredentialsException extends RuntimeException implements Err
 
     @Override
     public HttpStatusCode getStatusCode() {
-        return HttpStatus.NOT_FOUND;
+        return HttpStatus.UNAUTHORIZED;
     }
 
     @Override

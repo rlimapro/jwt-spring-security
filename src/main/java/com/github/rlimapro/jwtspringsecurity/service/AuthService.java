@@ -6,10 +6,14 @@ import com.github.rlimapro.jwtspringsecurity.dto.RegisterUserPayload;
 import com.github.rlimapro.jwtspringsecurity.dto.UserResponse;
 import com.github.rlimapro.jwtspringsecurity.exception.EmailAlreadyExistsException;
 import com.github.rlimapro.jwtspringsecurity.exception.InvalidCredentialsException;
+import com.github.rlimapro.jwtspringsecurity.exception.UserDisabledException;
+import com.github.rlimapro.jwtspringsecurity.model.Role;
 import com.github.rlimapro.jwtspringsecurity.model.User;
 import com.github.rlimapro.jwtspringsecurity.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.authentication.AuthenticationManager;
+import org.springframework.security.authentication.BadCredentialsException;
+import org.springframework.security.authentication.DisabledException;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
@@ -34,6 +38,7 @@ public class AuthService {
             .email(createPayload.email())
             .password(passwordEncoder.encode(createPayload.password()))
             .enabled(true)
+            .role(createPayload.role() != null ? createPayload.role() : Role.USER)
             .build();
 
         User savedUser = userRepository.save(user);
@@ -49,8 +54,12 @@ public class AuthService {
                     loginPayload.password()
                 )
             );
-        } catch (Exception e) {
+        } catch (DisabledException e) {
+            throw new UserDisabledException("Sua conta está desabilitada. Entre em contato com o suporte.");
+        } catch (BadCredentialsException e) {
             throw new InvalidCredentialsException("E-mail ou senha incorretos. Por favor, tente novamente.");
+        } catch (Exception e) {
+            throw new InvalidCredentialsException("Erro ao realizar login. Tente novamente.");
         }
 
         User user = userRepository.findByEmail(loginPayload.email()).orElse(null);
@@ -64,6 +73,7 @@ public class AuthService {
             .fullName(user.getFullName())
             .email(user.getEmail())
             .enabled(user.getEnabled())
+            .role(user.getRole())
             .createdAt(user.getCreatedAt())
             .build();
     }
